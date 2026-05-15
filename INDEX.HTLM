@@ -1,20 +1,748 @@
-<!DOCTYPE html>
-<html>
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>TrailerMatchTX</title>
-<style>
-body{background:#070709;color:#fff;font-family:Arial;padding:20px;text-align:center;margin:0}
-h1{color:#D4A843;font-size:40px;margin-top:100px}
-p{font-size:20px;margin-top:20px}
-a{background:#D4A843;color:#000;padding:15px 30px;text-decoration:none;border-radius:10px;display:inline-block;margin-top:30px;font-weight:bold}
-</style>
-</head>
-<body>
-<h1>🚚 TrailerMatchTX</h1>
-<p>Panamerican Trailers USA</p>
-<p>Contact us for custom quotes</p>
-<a href="https://wa.me/9562863964">💬 WhatsApp Us</a>
-</body>
-</html>
+import { useState, useCallback } from “react”;
+
+const G = () => (
+
+  <style>{`
+    @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600;700;800&display=swap');
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{background:#070709;color:#f0f0f0;font-family:'Outfit',sans-serif;overflow-x:hidden}
+    input,textarea{font-family:'Outfit',sans-serif}
+    input[type=range]{-webkit-appearance:none;height:4px;border-radius:2px;background:#222;outline:none;width:100%}
+    input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:linear-gradient(135deg,#D4A843,#F0C860);cursor:pointer;box-shadow:0 0 8px #D4A84355}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+    @keyframes toastIn{from{opacity:0;transform:translate(-50%,-10px)}to{opacity:1;transform:translate(-50%,0)}}
+    .fu{animation:fadeUp .4s ease forwards}
+    .fi{animation:fadeIn .3s ease forwards}
+    .bg{background:linear-gradient(135deg,#D4A843,#F0C860);color:#000;font-family:'Outfit',sans-serif;font-weight:700;border:none;border-radius:10px;cursor:pointer;transition:all .2s;letter-spacing:.3px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+    .bg:hover{transform:translateY(-2px);box-shadow:0 8px 28px #D4A84444}
+    .bg:active{transform:translateY(0)}
+    .bo{background:transparent;color:#D4A843;font-family:'Outfit',sans-serif;font-weight:600;border:1.5px solid #D4A843;border-radius:10px;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+    .bo:hover{background:#D4A84315}
+    .bk{background:transparent;color:#555;font-family:'Outfit',sans-serif;font-weight:600;border:1.5px solid #222;border-radius:10px;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+    .bk:hover{border-color:#444;color:#aaa}
+    .bw{background:linear-gradient(135deg,#25D366,#128C7E);color:#fff;font-family:'Outfit',sans-serif;font-weight:700;border:none;border-radius:10px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:all .2s}
+    .bw:hover{transform:translateY(-2px);box-shadow:0 6px 22px #25D36644}
+    .inp{width:100%;background:#0a0a0c;border:1.5px solid #1e1e22;border-radius:10px;padding:13px 16px;color:#f0f0f0;font-size:14px;outline:none;transition:border-color .2s;box-sizing:border-box}
+    .inp:focus{border-color:#D4A843}
+    .inp::placeholder{color:#2a2a2a}
+    ::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:#0a0a0a}::-webkit-scrollbar-thumb{background:#222;border-radius:2px}
+  `}</style>
+
+);
+
+const FINANCE_URL  = “https://app.clicklease.com/inlineapp?token=4f26b77a-9721-40ea-9140-04de6224527f”;
+const WHATSAPP_NUM = “9562863964”;
+
+const EQUIPMENT = [
+{id:“griddle24”, label:“Griddle - Flat Top 24"”,        price:780,  icon:“🥞”},
+{id:“griddle36”, label:“Griddle - Flat Top 36"”,        price:1011, icon:“🥞”},
+{id:“griddle48”, label:“Griddle - Flat Top 48"”,        price:1463, icon:“🥞”},
+{id:“griddle60”, label:“Griddle - Flat Top 60"”,        price:1800, icon:“🥞”},
+{id:“fryer40”,   label:“Fryer - 40LB”,                   price:1036, icon:“🍟”},
+{id:“fryer70”,   label:“Fryer - 70LB”,                   price:1290, icon:“🍟”},
+{id:“burner4”,   label:“Burners - Four Burner Range”,    price:630,  icon:“🔥”},
+{id:“burner2”,   label:“Burners - Two Burner Range”,     price:450,  icon:“🔥”},
+{id:“burner6”,   label:“Burners - Six Burner Range”,     price:2128, icon:“🔥”},
+{id:“fridgegl”,  label:“Fridge - One Door Glass Refrigerator”, price:1428, icon:“❄️”},
+{id:“fridgeprep”,label:“Fridge - Sandwich Prep Table 29"”, price:1548, icon:“❄️”},
+{id:“exhaust”,   label:“Exhaust Fan”,                    price:850,  icon:“💨”},
+{id:“firesup”,   label:“Fire Suppression System”,        price:3500, icon:“🧯”},
+{id:“led”,       label:“LED Perimeter Lights”,           price:750,  icon:“✨”},
+{id:“wrap”,      label:“Custom Vinyl Wrap”,              price:2500, icon:“🎨”},
+{id:“awning”,    label:“Side Awning (10ft)”,             price:900,  icon:“⛱️”},
+];
+
+const BRAND = {
+id: “panamerican”,
+name: “Panamerican Trailers USA”,
+logo: “🌎”,
+tagline: “Premium Texas-Built Food Trailers”,
+rating: 4.9,
+reviews: 127,
+products: [
+{
+id: “flex12”,
+name: “Flex Food Trailer”,
+size: “12x8”,
+price: 20400,
+tagline: “Complete Turnkey Solution”,
+badge: “COMPACT”,
+includedFeatures: [
+“Electrical System (full 110V/220V)”,
+“Water & Gas Plumbing System”,
+“Water Heater”,
+“Fresh Water Tank + Gray Water Tank”,
+“Gas Tank Cages”,
+“Generator Cage”,
+“Gas Line System”,
+“A/C 12K BTU”,
+“Venthood”,
+“Stainless Steel Backsplash”,
+“Three Compartment Sink + Handwash”,
+“Service Window Table & Shelf”,
+]
+},
+{
+id: “flex16”,
+name: “Flex Food Trailer”,
+size: “16x8”,
+price: 23400,
+tagline: “Complete Turnkey Solution”,
+badge: “POPULAR”,
+includedFeatures: [
+“Electrical System (full 110V/220V)”,
+“Water & Gas Plumbing System”,
+“Water Heater”,
+“Fresh Water Tank + Gray Water Tank”,
+“Gas Tank Cages”,
+“Generator Cage”,
+“Gas Line System”,
+“A/C 12K BTU”,
+“Venthood”,
+“Stainless Steel Backsplash”,
+“Three Compartment Sink + Handwash”,
+“Service Window Table & Shelf”,
+]
+},
+{
+id: “sat12”,
+name: “SAT Premium Food Trailer”,
+size: “12x8”,
+price: 22400,
+tagline: “Premium Walls & Finishes”,
+badge: “PREMIUM”,
+includedFeatures: [
+“Electrical System (full 110V/220V)”,
+“Water & Gas Plumbing System”,
+“Water Heater”,
+“Fresh Water Tank + Gray Water Tank”,
+“Gas Tank Cages”,
+“Generator Cage”,
+“Gas Line System”,
+“A/C 12K BTU”,
+“Venthood”,
+“Stainless Steel Backsplash”,
+“Three Compartment Sink + Handwash”,
+“Service Window Table & Shelf”,
+“Premium Wall Panels (upgraded)”,
+]
+},
+{
+id: “sat16”,
+name: “SAT Premium Food Trailer”,
+size: “16x8”,
+price: 24400,
+tagline: “Premium Walls & Finishes”,
+badge: “PREMIUM”,
+includedFeatures: [
+“Electrical System (full 110V/220V)”,
+“Water & Gas Plumbing System”,
+“Water Heater”,
+“Fresh Water Tank + Gray Water Tank”,
+“Gas Tank Cages”,
+“Generator Cage”,
+“Gas Line System”,
+“A/C 12K BTU”,
+“Venthood”,
+“Stainless Steel Backsplash”,
+“Three Compartment Sink + Handwash”,
+“Service Window Table & Shelf”,
+“Premium Wall Panels (upgraded)”,
+]
+},
+{
+id: “premium20”,
+name: “20x8 Premium Food Trailer”,
+size: “20x8”,
+price: 27400,
+tagline: “Maximum Space & Capacity”,
+badge: “MAX SIZE”,
+includedFeatures: [
+“Electrical System (full 110V/220V)”,
+“Water & Gas Plumbing System”,
+“Water Heater”,
+“Fresh Water Tank + Gray Water Tank”,
+“Gas Tank Cages”,
+“Generator Cage”,
+“Gas Line System”,
+“A/C 12K BTU”,
+“Venthood”,
+“Stainless Steel Backsplash”,
+“Three Compartment Sink + Handwash”,
+“Service Window Table & Shelf”,
+]
+},
+]
+};
+
+const COLORS = [
+{id:“white”,  label:“Pearl White”,    hex:”#E8E8E6”},
+{id:“silver”, label:“Steel Silver”,   hex:”#9EA0A3”},
+{id:“black”,  label:“Matte Black”,    hex:”#1C1C1E”},
+{id:“red”,    label:“Candy Red”,      hex:”#B02020”},
+{id:“navy”,   label:“Deep Navy”,      hex:”#0F2040”},
+{id:“green”,  label:“Forest Green”,   hex:”#1A4A20”},
+{id:“gold”,   label:“Champagne Gold”, hex:”#C8A030”},
+{id:“gray”,   label:“Slate Gray”,     hex:”#3A3A40”},
+];
+
+const REVIEWS = [
+{name:“Maria G.”, city:“San Antonio, TX”, text:“Got my Flex trailer financed through Clicklease in 3 days. Everything included works perfectly!”, stars:5, init:“MG”},
+{name:“Carlos R.”, city:“Houston, TX”,    text:“The SAT Premium has beautiful wall finish. Worth every penny. Quality is outstanding.”, stars:5, init:“CR”},
+{name:“Jasmine T.”, city:“Austin, TX”,    text:“Panamerican builds quality trailers. The included plumbing and electrical are top-notch.”, stars:5, init:“JT”},
+{name:“Mike V.”,   city:“Dallas, TX”,     text:“20x8 is HUGE! Perfect for my BBQ business. Financing calculator was super helpful.”, stars:5, init:“MV”},
+];
+
+const GALLERY = [
+{label:“Exterior Front View”,   img:“https://i.imgur.com/kE4GxYH.jpg”},
+{label:“Service Window Open”,   img:“https://i.imgur.com/31D9PG0.jpg”},
+{label:“Interior Kitchen”,      img:“https://i.imgur.com/YXDNwjt.jpg”},
+{label:“Service Window Detail”, img:“https://i.imgur.com/GmDvE6Y.jpg”},
+{label:“Cooking Equipment”,     img:“https://i.imgur.com/SlJhuBK.jpg”},
+{label:“Full Setup”,            img:“https://i.imgur.com/2w48hDG.jpg”},
+{label:“Stainless Interior”,    img:“https://i.imgur.com/WjLT4Pj.jpg”},
+];
+
+const STEPS = [“Product”,“Color”,“Gallery”,“Equipment”,“Quote”];
+const fmt   = n => “$” + Number(n).toLocaleString();
+const fmtMo = n => “$” + Math.round(n).toLocaleString() + “/mo”;
+
+function calcPmt(principal, downPct, termMo, aprPct) {
+const down = principal * (downPct / 100);
+const loan = principal - down;
+const r = (aprPct / 100) / 12;
+if (r === 0) return { monthly: loan / termMo, down, loan, total: loan + down };
+const monthly = loan * (r * Math.pow(1+r, termMo)) / (Math.pow(1+r, termMo) - 1);
+return { monthly, down, loan, total: monthly * termMo + down };
+}
+
+function FinancePanel({total}) {
+const [down,setDown]=useState(10), [term,setTerm]=useState(60), [apr,setApr]=useState(9.9);
+const {monthly,loan,down:dn,total:tt}=calcPmt(total,down,term,apr);
+return(
+<div style={{background:”#0a0a0c”,border:“1px solid #1a1a1e”,borderRadius:14,padding:“18px”,marginTop:16}}>
+<div style={{display:“flex”,justifyContent:“space-between”,alignItems:“center”,marginBottom:14}}>
+<div>
+<div style={{fontFamily:”‘Bebas Neue’,sans-serif”,fontSize:17,color:”#D4A843”,letterSpacing:1}}>💳 PAYMENT ESTIMATOR</div>
+<div style={{color:”#444”,fontSize:10,marginTop:2}}>via Clicklease LLC</div>
+</div>
+<div style={{textAlign:“right”}}>
+<div style={{fontFamily:”‘Bebas Neue’,sans-serif”,fontSize:26,color:”#D4A843”,letterSpacing:1}}>{fmtMo(monthly)}</div>
+<div style={{color:”#444”,fontSize:10}}>est. monthly</div>
+</div>
+</div>
+<div style={{display:“grid”,gridTemplateColumns:“1fr 1fr 1fr”,gap:10,marginBottom:14}}>
+{[
+{label:“Down”,val:down,set:setDown,min:0,max:40,step:5,show:`${down}%`},
+{label:“Term”,val:term,set:setTerm,min:24,max:84,step:12,show:`${term}mo`},
+{label:“APR”,val:apr,set:setApr,min:5,max:24,step:0.5,show:`${apr}%`}
+].map(f=>(
+<div key={f.label}>
+<div style={{display:“flex”,justifyContent:“space-between”,marginBottom:6}}>
+<span style={{color:”#555”,fontSize:9,fontWeight:700}}>{f.label}</span>
+<span style={{color:”#D4A843”,fontWeight:700,fontSize:11}}>{f.show}</span>
+</div>
+<input type=“range” min={f.min} max={f.max} step={f.step} value={f.val} onChange={e=>f.set(Number(e.target.value))}/>
+</div>
+))}
+</div>
+<div style={{display:“grid”,gridTemplateColumns:“repeat(3,1fr)”,gap:8,marginBottom:14}}>
+{[[“Down”,fmt(dn)],[“Loan”,fmt(loan)],[“Total”,fmt(tt||0)]].map(([l,v])=>(
+<div key={l} style={{background:”#060608”,borderRadius:8,padding:“8px”,textAlign:“center”}}>
+<div style={{color:”#444”,fontSize:9,fontWeight:700,marginBottom:3}}>{l}</div>
+<div style={{color:”#ddd”,fontWeight:700,fontSize:12}}>{v}</div>
+</div>
+))}
+</div>
+<a href={FINANCE_URL} target=”_blank” rel=“noopener noreferrer” className=“bg” style={{display:“flex”,padding:“12px”,fontSize:13,textDecoration:“none”,width:“100%”,boxSizing:“border-box”}}>Apply via Clicklease →</a>
+</div>
+);
+}
+
+function WAButton({config}){
+const eqText = config.equipment ? `, Equipment: ${config.equipment}` : “”;
+const msg=encodeURIComponent(`Hi! I'm interested in: ${config.product||"TBD"}, Color: ${config.color||"TBD"}${eqText}. Please send me a quote!`);
+return <a href={`https://wa.me/${WHATSAPP_NUM}?text=${msg}`} target=”_blank” rel=“noopener noreferrer” className=“bw” style={{display:“flex”,padding:“13px”,fontSize:14,textDecoration:“none”,width:“100%”,boxSizing:“border-box”}}><span style={{fontSize:18}}>💬</span> Chat on WhatsApp</a>;
+}
+
+function SharePanel({config}){
+const [copied,setCopied]=useState(false);
+const link=`https://trailermatchtx.com?p=${config.productId||""}&c=${config.colorId||""}&eq=${(config.equipment||[]).join(",")}`;
+const copy=()=>{try{navigator.clipboard.writeText(link);}catch{}setCopied(true);setTimeout(()=>setCopied(false),2500);};
+return(
+<div style={{background:”#0a0a0c”,border:“1px solid #1a1a1e”,borderRadius:12,padding:“14px 16px”,marginTop:12}}>
+<div style={{color:”#555”,fontSize:10,fontWeight:700,marginBottom:8}}>🔗 SHARE YOUR BUILD</div>
+<div style={{display:“flex”,gap:8,marginBottom:8}}>
+<div style={{flex:1,background:”#060608”,border:“1px solid #1a1a1e”,borderRadius:8,padding:“9px 12px”,color:”#444”,fontSize:10,overflow:“hidden”,textOverflow:“ellipsis”,whiteSpace:“nowrap”}}>{link}</div>
+<button className=“bg” style={{padding:“9px 14px”,fontSize:12,flexShrink:0}} onClick={copy}>{copied?“✓ Copied!”:“Copy”}</button>
+</div>
+<div style={{display:“grid”,gridTemplateColumns:“1fr 1fr”,gap:8}}>
+<a href=“https://www.tiktok.com/@trailerhustledaily” target=”_blank” rel=“noopener noreferrer” style={{background:”#111”,border:“1px solid #222”,borderRadius:8,padding:“9px”,textAlign:“center”,textDecoration:“none”,color:”#fff”,fontSize:12,fontWeight:700,display:“flex”,alignItems:“center”,justifyContent:“center”,gap:5}}>♪ TikTok</a>
+<a href=“https://www.instagram.com/” target=”_blank” rel=“noopener noreferrer” style={{background:“linear-gradient(135deg,#833ab4,#fd1d1d,#fcb045)”,borderRadius:8,padding:“9px”,textAlign:“center”,textDecoration:“none”,color:”#fff”,fontSize:12,fontWeight:700,display:“flex”,alignItems:“center”,justifyContent:“center”,gap:5}}>📸 Instagram</a>
+</div>
+</div>
+);
+}
+
+function StepBar({step}){
+return(
+<div style={{display:“flex”,alignItems:“center”,justifyContent:“center”,padding:“11px 8px”,background:”#050507”,borderBottom:“1px solid #0f0f12”,overflowX:“auto”,gap:0}}>
+{STEPS.map((s,i)=>(
+<div key={s} style={{display:“flex”,alignItems:“center”,flexShrink:0}}>
+<div style={{display:“flex”,flexDirection:“column”,alignItems:“center”,gap:3}}>
+<div style={{width:24,height:24,borderRadius:“50%”,display:“flex”,alignItems:“center”,justifyContent:“center”,fontSize:8,fontWeight:700,transition:“all .3s”,background:i<step?”#D4A843”:i===step?“linear-gradient(135deg,#D4A843,#F0C860)”:”#111”,border:`1.5px solid ${i<=step?"#D4A843":"#1e1e1e"}`,color:i<=step?”#000”:”#3a3a3a”}}>
+{i<step?“✓”:i+1}
+</div>
+<span style={{fontSize:7.5,color:i===step?”#D4A843”:i<step?”#886820”:”#252525”,fontWeight:700,letterSpacing:.3}}>{s.toUpperCase()}</span>
+</div>
+{i<STEPS.length-1&&<div style={{width:14,height:1.5,background:i<step?”#D4A843”:”#141414”,margin:“0 2px”,marginBottom:14,flexShrink:0}}/>}
+</div>
+))}
+</div>
+);
+}
+
+function Testimonials(){
+const [i,setI]=useState(0);
+const t=REVIEWS[i];
+return(
+<div style={{marginTop:28}}>
+<div style={{fontFamily:”‘Bebas Neue’,sans-serif”,fontSize:22,color:”#fff”,letterSpacing:2,marginBottom:14,textAlign:“center”}}>WHAT CLIENTS SAY</div>
+<div style={{background:”#0d0d0f”,border:“1px solid #1a1a1e”,borderRadius:14,padding:“20px”}}>
+<div style={{fontSize:26,color:”#D4A843”,marginBottom:10}}>❝</div>
+<div style={{color:”#bbb”,fontSize:14,lineHeight:1.75,marginBottom:14,fontStyle:“italic”}}>”{t.text}”</div>
+<div style={{display:“flex”,alignItems:“center”,justifyContent:“space-between”}}>
+<div style={{display:“flex”,alignItems:“center”,gap:10}}>
+<div style={{width:36,height:36,borderRadius:“50%”,background:“linear-gradient(135deg,#D4A843,#F0C860)”,display:“flex”,alignItems:“center”,justifyContent:“center”,fontWeight:800,fontSize:12,color:”#000”}}>{t.init}</div>
+<div><div style={{color:”#fff”,fontWeight:700,fontSize:13}}>{t.name}</div><div style={{color:”#555”,fontSize:11}}>{t.city}</div></div>
+</div>
+<div style={{color:”#D4A843”,fontSize:13}}>{“★”.repeat(t.stars)}</div>
+</div>
+</div>
+<div style={{display:“flex”,justifyContent:“center”,gap:7,marginTop:10}}>
+{REVIEWS.map((_,idx)=>(
+<div key={idx} onClick={()=>setI(idx)} style={{width:idx===i?20:6,height:6,borderRadius:3,background:idx===i?”#D4A843”:”#222”,cursor:“pointer”,transition:“all .3s”}}/>
+))}
+</div>
+</div>
+);
+}
+
+function AdminPanel({quotes,onClose}){
+const [filter,setFilter]=useState(“all”);
+const shown=filter===“all”?quotes:quotes.filter(q=>q.status===filter);
+return(
+<div style={{position:“fixed”,inset:0,background:“rgba(0,0,0,0.94)”,zIndex:1000,overflowY:“auto”}} className=“fi”>
+<div style={{maxWidth:680,margin:“0 auto”,padding:“24px 16px”}}>
+<div style={{display:“flex”,justifyContent:“space-between”,alignItems:“center”,marginBottom:20}}>
+<div style={{fontFamily:”‘Bebas Neue’,sans-serif”,fontSize:26,color:”#D4A843”,letterSpacing:2}}>QUOTE DASHBOARD</div>
+<button className=“bk” style={{padding:“8px 16px”,fontSize:13}} onClick={onClose}>✕ Close</button>
+</div>
+<div style={{display:“grid”,gridTemplateColumns:“repeat(3,1fr)”,gap:10,marginBottom:16}}>
+{[[“Total Quotes”,quotes.length,“📋”],[“This Week”,quotes.filter(q=>q.ts&&(Date.now()-q.ts)<604800000).length,“📅”],[“Total Value”,fmt(quotes.reduce((s,q)=>s+(q.total||0),0)),“💰”]].map(([l,v,ic])=>(
+<div key={l} style={{background:”#0d0d0f”,border:“1px solid #1a1a1e”,borderRadius:12,padding:“14px”,textAlign:“center”}}>
+<div style={{fontSize:20,marginBottom:4}}>{ic}</div>
+<div style={{fontFamily:”‘Bebas Neue’,sans-serif”,fontSize:20,color:”#D4A843”}}>{v}</div>
+<div style={{color:”#444”,fontSize:10}}>{l}</div>
+</div>
+))}
+</div>
+<div style={{display:“flex”,gap:8,marginBottom:14,flexWrap:“wrap”}}>
+{[“all”,“new”,“contacted”,“closed”].map(f=>(
+<button key={f} onClick={()=>setFilter(f)} className={filter===f?“bg”:“bk”} style={{padding:“6px 14px”,fontSize:11,textTransform:“capitalize”}}>{f}</button>
+))}
+</div>
+{shown.length===0
+?<div style={{textAlign:“center”,color:”#333”,padding:“50px”,fontSize:14}}>No quotes yet.</div>
+:shown.map((q,idx)=>(
+<div key={idx} style={{background:”#0d0d0f”,border:“1px solid #1a1a1e”,borderRadius:12,padding:“16px”,marginBottom:10}}>
+<div style={{display:“flex”,justifyContent:“space-between”,alignItems:“flex-start”,marginBottom:8}}>
+<div>
+<div style={{color:”#fff”,fontWeight:700,fontSize:15}}>{q.client?.name||“Unknown”}</div>
+<div style={{color:”#555”,fontSize:12}}>{q.client?.email} · {q.client?.phone}</div>
+</div>
+<div style={{textAlign:“right”}}>
+<div style={{color:”#D4A843”,fontWeight:700,fontFamily:”‘Bebas Neue’,sans-serif”,fontSize:18}}>{fmt(q.total||0)}</div>
+<div style={{color:”#333”,fontSize:10}}>{q.ts?new Date(q.ts).toLocaleDateString():”—”}</div>
+</div>
+</div>
+<div style={{display:“flex”,gap:6,flexWrap:“wrap”,marginBottom:10}}>
+{[q.product,q.color].filter(Boolean).map((tag,ti)=>(
+<span key={ti} style={{background:”#D4A84318”,border:“1px solid #D4A84344”,color:”#D4A843”,borderRadius:100,padding:“2px 9px”,fontSize:9,fontWeight:700}}>{tag}</span>
+))}
+</div>
+<div style={{display:“flex”,gap:8}}>
+<a href={`https://wa.me/${WHATSAPP_NUM}?text=${encodeURIComponent(`Hi ${q.client?.name}, following up on your trailer quote!`)}`} target=”_blank” rel=“noopener noreferrer” className=“bw” style={{padding:“7px 14px”,fontSize:11,textDecoration:“none”}}>💬 WhatsApp</a>
+<a href={`mailto:${q.client?.email}`} className=“bo” style={{padding:“7px 14px”,fontSize:11,textDecoration:“none”}}>✉ Email</a>
+</div>
+</div>
+))
+}
+</div>
+</div>
+);
+}
+
+export default function App() {
+const [step,setStep]       = useState(0);
+const [productId,setProductId]= useState(null);
+const [colorId,setColorId] = useState(“white”);
+const [equipment,setEq]    = useState([]);
+const [budget,setBudget]   = useState(30000);
+const [client,setClient]   = useState({name:””,email:””,phone:””,notes:””});
+const [submitted,setSub]   = useState(false);
+const [toast,setToast]     = useState(null);
+const [showAdmin,setAdmin] = useState(false);
+const [adminPw,setAdminPw] = useState(””);
+const [showPwBox,setPwBox] = useState(false);
+
+const [quotes,setQuotes] = useState(()=>{
+try{ return JSON.parse(localStorage.getItem(“tq”)||”[]”); }catch{ return []; }
+});
+
+const product = BRAND.products.find(p=>p.id===productId);
+const selColor = COLORS.find(c=>c.id===colorId)||COLORS[0];
+const eqTotal  = equipment.reduce((s,id)=>s+(EQUIPMENT.find(e=>e.id===id)?.price||0),0);
+const total    = (product?.price||0)+eqTotal;
+const overBudget = total>budget;
+
+const showT = msg => { setToast(msg); setTimeout(()=>setToast(null),3000); };
+
+const canNext = [
+()=>!!productId, ()=>true, ()=>true, ()=>true, ()=>true
+][step]?.() ?? true;
+
+const toggleEq = id => setEq(p=>p.includes(id)?p.filter(e=>e!==id):[…p,id]);
+
+const doSubmit = () => {
+const q={product:product?.name,color:selColor?.label,productId,colorId,equipment,total,budget,client,status:“new”,ts:Date.now()};
+const up=[q,…quotes];
+setQuotes(up);
+try{localStorage.setItem(“tq”,JSON.stringify(up));}catch{}
+setSub(true);
+showT(“Quote submitted!”);
+};
+
+const doPDF = useCallback(()=>{
+const load=()=>new Promise(res=>{
+if(window.jspdf){res();return;}
+const s=document.createElement(“script”);
+s.src=“https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js”;
+s.onload=res; document.head.appendChild(s);
+});
+load().then(()=>{
+const {jsPDF}=window.jspdf, doc=new jsPDF(), W=doc.internal.pageSize.getWidth();
+doc.setFillColor(7,7,9); doc.rect(0,0,W,44,“F”);
+doc.setFillColor(212,168,67); doc.rect(0,40,W,4,“F”);
+doc.setTextColor(212,168,67); doc.setFontSize(22); doc.setFont(“helvetica”,“bold”); doc.text(“TRAILERMATCHTX”,14,26);
+doc.setFontSize(8); doc.setFont(“helvetica”,“normal”); doc.setTextColor(130,130,130);
+doc.text(“Panamerican Trailers USA · San Antonio, TX”,14,35);
+doc.setTextColor(150,150,150); doc.text(new Date().toLocaleDateString(“en-US”,{year:“numeric”,month:“long”,day:“numeric”}),W-14,35,{align:“right”});
+doc.setTextColor(15,15,15); doc.setFontSize(14); doc.setFont(“helvetica”,“bold”); doc.text(“CUSTOM TRAILER QUOTE”,14,58);
+doc.setFillColor(250,248,242); doc.roundedRect(14,64,W-28,30,3,3,“F”);
+doc.setFillColor(212,168,67); doc.rect(14,64,3,30,“F”);
+doc.setFont(“helvetica”,“bold”); doc.setFontSize(8); doc.setTextColor(100,78,0); doc.text(“CLIENT”,22,73);
+doc.setFont(“helvetica”,“normal”); doc.setTextColor(40,40,40);
+doc.text(client.name,22,80); doc.text(client.email,22,87); doc.text(client.phone,110,80);
+if(client.notes) doc.text(client.notes.substring(0,55),110,87);
+let y=103;
+doc.setFont(“helvetica”,“bold”); doc.setFontSize(10); doc.setTextColor(15,15,15); doc.text(“TRAILER CONFIGURATION”,14,y); y+=7;
+[[“Product”,product?.name||”—”],[“Size”,product?.size||”—”],[“Color”,selColor?.label||”—”],[“Base Price”,fmt(product?.price||0)]].forEach(([l,v],i)=>{
+doc.setFillColor(i%2===0?250:244,i%2===0?250:244,i%2===0?248:240); doc.rect(14,y,W-28,8,“F”);
+doc.setFont(“helvetica”,“normal”); doc.setFontSize(9); doc.setTextColor(85,85,85); doc.text(l,20,y+5.5);
+doc.setTextColor(10,10,10); doc.text(String(v),W-20,y+5.5,{align:“right”}); y+=8;
+});
+const sel=EQUIPMENT.filter(e=>equipment.includes(e.id));
+if(sel.length){
+y+=6; doc.setFont(“helvetica”,“bold”); doc.setFontSize(10); doc.setTextColor(15,15,15); doc.text(“SELECTED EQUIPMENT”,14,y); y+=7;
+sel.forEach((eq,i)=>{
+doc.setFillColor(i%2===0?250:244,i%2===0?250:244,i%2===0?248:240); doc.rect(14,y,W-28,8,“F”);
+doc.setFont(“helvetica”,“normal”); doc.setFontSize(9); doc.setTextColor(85,85,85); doc.text(eq.label,20,y+5.5);
+doc.setTextColor(10,10,10); doc.text(fmt(eq.price),W-20,y+5.5,{align:“right”}); y+=8;
+});
+}
+y+=6; doc.setFillColor(7,7,9); doc.rect(14,y,W-28,18,“F”);
+doc.setFillColor(212,168,67); doc.rect(14,y+16,W-28,2,“F”);
+doc.setFont(“helvetica”,“bold”); doc.setFontSize(13); doc.setTextColor(255,255,255);
+doc.text(“TOTAL ESTIMATE”,20,y+8); doc.setTextColor(212,168,67); doc.text(fmt(total),W-20,y+8,{align:“right”});
+const {monthly}=calcPmt(total,10,60,9.9);
+doc.setFontSize(9); doc.setTextColor(180,180,180); doc.text(`Est. ${fmtMo(monthly)} · 10% down · 60mo · 9.9% APR (via Clicklease LLC)`,20,y+14); y+=24;
+const ok=total<=budget;
+doc.setFontSize(9); doc.setFont(“helvetica”,“normal”); doc.setTextColor(ok?20:170,ok?130:20,ok?20:20);
+doc.text(`Budget: ${fmt(budget)}  —  ${ok?"✓ Within Budget":"⚠ Over by "+fmt(total-budget)}`,14,y); y+=12;
+doc.setFillColor(255,252,240); doc.roundedRect(14,y,W-28,22,3,3,“F”);
+doc.setFillColor(212,168,67); doc.rect(14,y,4,22,“F”);
+doc.setFont(“helvetica”,“bold”); doc.setFontSize(10); doc.setTextColor(90,60,0);
+doc.text(“FINANCING VIA CLICKLEASE LLC”,22,y+8);
+doc.setFont(“helvetica”,“normal”); doc.setFontSize(8); doc.setTextColor(0,80,180);
+doc.text(FINANCE_URL,22,y+16);
+const fY=doc.internal.pageSize.getHeight()-10;
+doc.setDrawColor(200,198,190); doc.line(14,fY-4,W-14,fY-4);
+doc.setFontSize(7); doc.setTextColor(150,150,150);
+doc.text(“Panamerican Trailers USA · San Antonio, TX · Quote valid 30 days · Prices subject to change.”,14,fY);
+doc.save(`TrailerQuote_${(client.name||"Client").replace(/\s+/g,"_")}.pdf`);
+showT(“PDF downloaded!”);
+});
+},[product,selColor,equipment,total,budget,client]);
+
+if(submitted) return(
+<>
+<G/>
+{toast&&<div style={{position:“fixed”,top:20,left:“50%”,transform:“translateX(-50%)”,background:”#D4A843”,color:”#000”,padding:“10px 24px”,borderRadius:100,fontWeight:700,fontSize:13,zIndex:9999,animation:“toastIn .3s ease”}}>{toast}</div>}
+<div style={{minHeight:“100vh”,background:”#070709”,display:“flex”,alignItems:“center”,justifyContent:“center”,padding:20}}>
+<div style={{maxWidth:540,width:“100%”,background:”#0d0d0f”,borderRadius:20,padding:“32px 22px”,textAlign:“center”,border:“1px solid #1a1a1e”}} className=“fu”>
+<div style={{fontSize:56,marginBottom:10}}>🎉</div>
+<div style={{fontFamily:”‘Bebas Neue’,sans-serif”,fontSize:32,color:”#D4A843”,letterSpacing:2,marginBottom:6}}>QUOTE SUBMITTED!</div>
+<p style={{color:”#666”,marginBottom:22,fontSize:14,lineHeight:1.6}}>We’ll contact <strong style={{color:”#fff”}}>{client.name}</strong> at <strong style={{color:”#fff”}}>{client.email}</strong> within 24 hours.</p>
+<div style={{background:”#0a0a0c”,border:“1px solid #1a1a1e”,borderRadius:12,padding:“16px”,marginBottom:16}}>
+<div style={{color:”#D4A843”,fontWeight:700,fontSize:18,marginBottom:4}}>{product?.name}</div>
+<div style={{color:”#555”,fontSize:13,marginBottom:8}}>{product?.size} · {selColor?.label}</div>
+<div style={{color:”#D4A843”,fontWeight:700,fontFamily:”‘Bebas Neue’,sans-serif”,fontSize:24}}>{fmt(total)}</div>
+</div>
+<div style={{display:“grid”,gridTemplateColumns:“1fr 1fr”,gap:10,margin:“16px 0”}}>
+<button className=“bg” style={{padding:“13px”,fontSize:13}} onClick={doPDF}>⬇ PDF Quote</button>
+<a href={FINANCE_URL} target=”_blank” rel=“noopener noreferrer” className=“bo” style={{padding:“13px”,fontSize:13,textDecoration:“none”}}>💳 Clicklease</a>
+</div>
+<WAButton config={{product:product?.name,color:selColor?.label}}/>
+<div style={{marginTop:10}}><SharePanel config={{productId,colorId,equipment}}/></div>
+<button className=“bk” style={{padding:“12px”,fontSize:13,marginTop:12,width:“100%”}} onClick={()=>{setStep(0);setProductId(null);setColorId(“white”);setEq([]);setClient({name:””,email:””,phone:””,notes:””});setSub(false);setBudget(30000);}}>+ Build Another</button>
+</div>
+</div>
+</>
+);
+
+return(
+<>
+<G/>
+{toast&&<div style={{position:“fixed”,top:20,left:“50%”,transform:“translateX(-50%)”,background:”#D4A843”,color:”#000”,padding:“10px 24px”,borderRadius:100,fontWeight:700,fontSize:13,zIndex:9999,animation:“toastIn .3s ease”,boxShadow:“0 4px 20px #D4A84455”}}>{toast}</div>}
+{showAdmin&&<AdminPanel quotes={quotes} onClose={()=>setAdmin(false)}/>}
+{showPwBox&&(
+<div style={{position:“fixed”,inset:0,background:“rgba(0,0,0,0.9)”,zIndex:999,display:“flex”,alignItems:“center”,justifyContent:“center”}} onClick={()=>setPwBox(false)}>
+<div style={{background:”#0d0d0f”,border:“1px solid #1a1a1e”,borderRadius:16,padding:“28px”,width:270,textAlign:“center”}} onClick={e=>e.stopPropagation()}>
+<div style={{fontFamily:”‘Bebas Neue’,sans-serif”,fontSize:20,color:”#D4A843”,marginBottom:14,letterSpacing:1}}>ADMIN ACCESS</div>
+<input className=“inp” type=“password” placeholder=“Enter code” value={adminPw} onChange={e=>setAdminPw(e.target.value)} style={{marginBottom:10,textAlign:“center”}}/>
+<button className=“bg” style={{width:“100%”,padding:“11px”,fontSize:13}} onClick={()=>{if(adminPw===“trailer2024”){setAdmin(true);setPwBox(false);setAdminPw(””);}else{showT(“Wrong code”);}}}>Enter</button>
+</div>
+</div>
+)}
+
+```
+<div style={{minHeight:"100vh",background:"#070709"}}>
+  <div style={{background:"#090910",borderBottom:"1px solid #0f0f14",padding:"14px 20px 12px",textAlign:"center",position:"relative",overflow:"hidden"}}>
+    <div style={{position:"absolute",top:0,left:"50%",transform:"translateX(-50%)",width:360,height:80,background:"radial-gradient(ellipse,#D4A84318 0%,transparent 70%)",pointerEvents:"none"}}/>
+    <div style={{fontFamily:"'Bebas Neue',sans-serif",fontSize:24,color:"#D4A843",letterSpacing:4}}>TRAILERMATCHTX</div>
+    <div style={{color:"#2a2a32",fontSize:10,marginTop:2,letterSpacing:2.5,fontWeight:700}}>PANAMERICAN TRAILERS USA · SAN ANTONIO</div>
+    <div style={{display:"flex",gap:8,justifyContent:"center",marginTop:10,flexWrap:"wrap"}}>
+      <a href={FINANCE_URL} target="_blank" rel="noopener noreferrer" style={{display:"inline-flex",alignItems:"center",gap:5,background:"#D4A84315",border:"1px solid #D4A84340",color:"#D4A843",borderRadius:100,padding:"4px 12px",fontSize:10,fontWeight:700,textDecoration:"none"}}>💳 Finance via Clicklease LLC</a>
+      <a href={`https://wa.me/${WHATSAPP_NUM}`} target="_blank" rel="noopener noreferrer" style={{display:"inline-flex",alignItems:"center",gap:5,background:"#25D36615",border:"1px solid #25D36640",color:"#25D366",borderRadius:100,padding:"4px 12px",fontSize:10,fontWeight:700,textDecoration:"none"}}>💬 WhatsApp</a>
+      <button onClick={()=>setPwBox(true)} style={{background:"none",border:"1px solid #1a1a1e",borderRadius:100,padding:"4px 12px",fontSize:10,color:"#333",cursor:"pointer",fontFamily:"'Outfit',sans-serif",fontWeight:700}}>🔐 Admin</button>
+    </div>
+  </div>
+
+  <StepBar step={step}/>
+
+  <div style={{maxWidth:620,margin:"0 auto",padding:"18px 14px 100px"}}>
+
+    {/* STEP 0 — PRODUCT */}
+    {step===0&&<div className="fu">
+      <div style={{textAlign:"center",marginBottom:18}}>
+        <div style={{fontFamily:"'Bebas Neue',sans-serif",fontSize:26,color:"#fff",letterSpacing:2}}>CHOOSE YOUR TRAILER</div>
+        <div style={{color:"#333",fontSize:12,marginTop:4}}>Panamerican Trailers USA · Premium Quality</div>
+      </div>
+      <div style={{display:"grid",gridTemplateColumns:"1fr",gap:12,marginBottom:24}}>
+        {BRAND.products.map(p=>(
+          <div key={p.id} onClick={()=>setProductId(p.id)} style={{position:"relative",background:productId===p.id?"#141208":"#0d0d0f",border:`2px solid ${productId===p.id?"#D4A843":"#1a1a1e"}`,borderRadius:14,padding:"18px 16px",cursor:"pointer",transition:"all .2s",boxShadow:productId===p.id?"0 0 22px #D4A84322":"none"}}>
+            <div style={{position:"absolute",top:10,right:10,background:"linear-gradient(135deg,#D4A843,#F0C860)",color:"#000",borderRadius:100,padding:"3px 10px",fontSize:9,fontWeight:800}}>{p.badge}</div>
+            <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:10}}>
+              <div>
+                <div style={{color:"#fff",fontWeight:700,fontSize:16,marginBottom:3}}>{p.name}</div>
+                <div style={{color:"#666",fontSize:12,marginBottom:6}}>{p.size} · {p.tagline}</div>
+                <div style={{color:"#D4A843",fontWeight:700,fontSize:18}}>{fmt(p.price)}</div>
+                <div style={{color:"#444",fontSize:10}}>{fmtMo(calcPmt(p.price,10,60,9.9).monthly)} est./mo</div>
+                <div style={{color:"#333",fontSize:9,marginTop:2}}>*Price does not include taxes</div>
+              </div>
+            </div>
+            <div style={{borderTop:"1px solid #1a1a1e",paddingTop:10,marginTop:10}}>
+              <div style={{color:"#555",fontSize:10,fontWeight:700,marginBottom:6}}>✓ INCLUDED FEATURES</div>
+              <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:"4px 8px"}}>
+                {p.includedFeatures.slice(0,6).map((f,i)=>(
+                  <div key={i} style={{color:"#888",fontSize:10}}>• {f}</div>
+                ))}
+              </div>
+              {p.includedFeatures.length>6&&<div style={{color:"#444",fontSize:10,marginTop:4}}>+ {p.includedFeatures.length-6} more included</div>}
+            </div>
+            {productId===p.id&&<div style={{position:"absolute",top:10,left:10,background:"#D4A843",color:"#000",width:20,height:20,borderRadius:"50%",display:"flex",alignItems:"center",justifyContent:"center",fontSize:9,fontWeight:800}}>✓</div>}
+          </div>
+        ))}
+      </div>
+      <Testimonials/>
+    </div>}
+
+    {/* STEP 1 — COLOR */}
+    {step===1&&<div className="fu">
+      <div style={{textAlign:"center",marginBottom:18}}>
+        <div style={{fontFamily:"'Bebas Neue',sans-serif",fontSize:26,color:"#fff",letterSpacing:2}}>CHOOSE YOUR COLOR</div>
+        <div style={{color:"#333",fontSize:12,marginTop:4}}>Premium automotive finish</div>
+      </div>
+      <div style={{display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:10}}>
+        {COLORS.map(c=>(
+          <div key={c.id} onClick={()=>setColorId(c.id)} style={{background:"#0d0d0f",borderRadius:12,padding:"14px 10px",cursor:"pointer",textAlign:"center",border:`2px solid ${colorId===c.id?"#D4A843":"#1a1a1e"}`,transition:"all .2s",boxShadow:colorId===c.id?"0 0 16px #D4A84333":"none"}}>
+            <div style={{width:40,height:40,borderRadius:"50%",background:c.hex,margin:"0 auto 8px",border:`3px solid ${colorId===c.id?"#D4A843":"#222"}`,boxShadow:colorId===c.id?`0 0 14px ${c.hex}77`:"none",transition:"all .2s"}}/>
+            <div style={{color:colorId===c.id?"#D4A843":"#666",fontSize:10,fontWeight:700,lineHeight:1.3}}>{c.label}</div>
+          </div>
+        ))}
+      </div>
+    </div>}
+
+    {/* STEP 2 — GALLERY */}
+    {step===2&&<div className="fu">
+      <div style={{textAlign:"center",marginBottom:18}}>
+        <div style={{fontFamily:"'Bebas Neue',sans-serif",fontSize:26,color:"#fff",letterSpacing:2}}>PHOTO GALLERY</div>
+        <div style={{color:"#333",fontSize:12,marginTop:4}}>Real photos of our trailers</div>
+      </div>
+      <div style={{display:"grid",gridTemplateColumns:"repeat(2,1fr)",gap:10}}>
+        {GALLERY.map((g,i)=>(
+          <div key={i} style={{position:"relative",borderRadius:12,overflow:"hidden",cursor:"pointer",border:"2px solid #1a1a1e",transition:"all .2s",aspectRatio:"4/3"}}
+            onMouseEnter={e=>{e.currentTarget.style.transform="scale(1.02)";e.currentTarget.style.borderColor="#D4A843";}}
+            onMouseLeave={e=>{e.currentTarget.style.transform="scale(1)";e.currentTarget.style.borderColor="#1a1a1e";}}>
+            <img src={g.img} alt={g.label} style={{width:"100%",height:"100%",objectFit:"cover"}}/>
+            <div style={{position:"absolute",bottom:0,left:0,right:0,background:"linear-gradient(to top, rgba(0,0,0,0.85), transparent)",padding:"12px 10px 8px",color:"#fff"}}>
+              <div style={{fontSize:10,fontWeight:700,letterSpacing:.3}}>{g.label}</div>
+            </div>
+          </div>
+        ))}
+      </div>
+      <div style={{background:"#0a0a0c",border:"1px solid #1a1a1e",borderRadius:12,padding:"14px",marginTop:14,textAlign:"center"}}>
+        <div style={{color:"#555",fontSize:11,marginBottom:6}}>📸 Follow Us on TikTok</div>
+        <div style={{color:"#333",fontSize:10,marginBottom:10}}>See more trailers, builds, and customer setups</div>
+        <a href="https://www.tiktok.com/@trailerhustledaily" target="_blank" rel="noopener noreferrer" style={{display:"flex",alignItems:"center",justifyContent:"center",gap:8,background:"#111",border:"1px solid #222",color:"#fff",fontFamily:"'Outfit',sans-serif",fontWeight:700,borderRadius:10,padding:"13px",fontSize:14,textDecoration:"none",width:"100%",boxSizing:"border-box"}}>
+          <span style={{fontSize:18}}>♪</span> Follow @trailerhustledaily
+        </a>
+      </div>
+    </div>}
+
+    {/* STEP 3 — EQUIPMENT */}
+    {step===3&&<div className="fu">
+      <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-end",marginBottom:14}}>
+        <div>
+          <div style={{fontFamily:"'Bebas Neue',sans-serif",fontSize:24,color:"#fff",letterSpacing:2}}>ADD EQUIPMENT</div>
+          <div style={{color:"#333",fontSize:11,marginTop:2}}>Optional upgrades · Pricing by sales rep</div>
+        </div>
+        <div style={{textAlign:"right"}}>
+          <div style={{color:"#D4A843",fontWeight:700,fontFamily:"'Bebas Neue',sans-serif",fontSize:20,letterSpacing:1}}>{fmt(product?.price||0)}</div>
+          <div style={{color:"#333",fontSize:9}}>base price</div>
+          <div style={{color:"#333",fontSize:8}}>*excl. taxes</div>
+        </div>
+      </div>
+      <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:9}}>
+        {EQUIPMENT.map(eq=>{
+          const sel=equipment.includes(eq.id);
+          return(
+            <div key={eq.id} onClick={()=>toggleEq(eq.id)} style={{position:"relative",background:sel?"#141208":"#0d0d0f",border:`2px solid ${sel?"#D4A843":"#1a1a1e"}`,borderRadius:12,padding:"11px 12px",cursor:"pointer",transition:"all .2s",boxShadow:sel?"0 0 12px #D4A84318":"none"}}>
+              <div style={{display:"flex",alignItems:"center",gap:9}}>
+                <span style={{fontSize:18,flexShrink:0}}>{eq.icon}</span>
+                <div>
+                  <div style={{color:"#ccc",fontSize:11,fontWeight:600,lineHeight:1.3}}>{eq.label}</div>
+                </div>
+              </div>
+              {sel&&<div style={{position:"absolute",top:7,right:7,background:"#D4A843",color:"#000",width:15,height:15,borderRadius:"50%",display:"flex",alignItems:"center",justifyContent:"center",fontSize:7,fontWeight:800}}>✓</div>}
+            </div>
+          );
+        })}
+      </div>
+      {equipment.length>0&&<div style={{background:"linear-gradient(135deg,#0f1a0f,#1a2a1a)",border:"1px solid #2a3a2a",borderRadius:12,padding:"14px 16px",marginTop:16}}>
+        <div style={{color:"#44BB66",fontWeight:700,fontSize:13,marginBottom:8}}>✓ {equipment.length} Equipment Item{equipment.length!==1?"s":""} Selected</div>
+        <div style={{color:"#666",fontSize:11,marginBottom:12}}>Get an instant quote from our sales team via WhatsApp</div>
+        <WAButton config={{product:product?.name,color:selColor?.label,equipment:equipment.map(id=>EQUIPMENT.find(e=>e.id===id)?.label).join(", ")}}/>
+      </div>}
+      <FinancePanel total={product?.price||0}/>
+    </div>}
+
+    {/* STEP 4 — QUOTE */}
+    {step===4&&<div className="fu">
+      <div style={{textAlign:"center",marginBottom:14}}>
+        <div style={{fontFamily:"'Bebas Neue',sans-serif",fontSize:26,color:"#fff",letterSpacing:2}}>GET YOUR QUOTE</div>
+        <div style={{color:"#333",fontSize:12,marginTop:4}}>Fill in your info to receive quote via WhatsApp</div>
+      </div>
+      
+      {/* Contact Form */}
+      <div style={{background:"#0d0d0f",borderRadius:14,padding:"16px",border:"1px solid #1a1a1e",marginBottom:14}}>
+        <div style={{color:"#D4A843",fontSize:12,fontWeight:700,marginBottom:12}}>YOUR INFORMATION</div>
+        <div style={{display:"flex",flexDirection:"column",gap:10}}>
+          {[{k:"name",l:"Full Name",p:"John Smith",t:"text"},{k:"email",l:"Email",p:"john@email.com",t:"email"},{k:"phone",l:"Phone",p:"(210) 555-0000",t:"tel"}].map(f=>(
+            <div key={f.k}>
+              <label style={{color:"#444",fontSize:9,fontWeight:700,display:"block",marginBottom:4}}>{f.l.toUpperCase()}</label>
+              <input type={f.t} placeholder={f.p} value={client[f.k]} onChange={e=>setClient({...client,[f.k]:e.target.value})} className="inp" style={{padding:"10px 12px"}}/>
+            </div>
+          ))}
+          <div>
+            <label style={{color:"#444",fontSize:9,fontWeight:700,display:"block",marginBottom:4}}>NOTES (OPTIONAL)</label>
+            <textarea placeholder="Any special requests or questions..." value={client.notes} onChange={e=>setClient({...client,notes:e.target.value})} rows={2} className="inp" style={{resize:"vertical",padding:"10px 12px"}}/>
+          </div>
+        </div>
+      </div>
+
+      {/* Configuration Summary */}
+      <div style={{background:"#0d0d0f",borderRadius:14,padding:"16px",border:"1px solid #1a1a1e",marginBottom:12}}>
+        <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:10}}>
+          <div>
+            <div style={{color:"#D4A843",fontWeight:700,fontSize:16}}>{product?.name}</div>
+            <div style={{color:"#555",fontSize:12}}>{product?.size} · {selColor?.label}</div>
+          </div>
+          <div style={{textAlign:"right"}}>
+            <div style={{color:"#D4A843",fontWeight:700,fontFamily:"'Bebas Neue',sans-serif",fontSize:22}}>{fmt(product?.price||0)}</div>
+            <div style={{color:"#444",fontSize:10}}>base price</div>
+            <div style={{color:"#333",fontSize:8}}>*excl. taxes</div>
+          </div>
+        </div>
+        <div style={{borderTop:"1px solid #1a1a1e",paddingTop:10}}>
+          {[["Base Price",fmt(product?.price||0)]].map(([l,v])=>(
+            <div key={l} style={{display:"flex",justifyContent:"space-between",padding:"5px 0",borderBottom:"1px solid #111"}}>
+              <span style={{color:"#444",fontSize:12}}>{l}</span><span style={{color:"#ccc",fontSize:12}}>{v}</span>
+            </div>
+          ))}
+          {EQUIPMENT.filter(e=>equipment.includes(e.id)).map(e=>(
+            <div key={e.id} style={{display:"flex",justifyContent:"space-between",padding:"4px 0",borderBottom:"1px solid #0d0d0d"}}>
+              <span style={{color:"#444",fontSize:11}}>{e.icon} {e.label}</span><span style={{color:"#666",fontSize:11}}>Quote by rep</span>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* WhatsApp CTA */}
+      {client.name&&client.email&&client.phone?(
+        <div style={{background:"linear-gradient(135deg,#0f1a0f,#1a2a1a)",border:"1px solid #2a3a2a",borderRadius:12,padding:"14px 16px",marginBottom:12}}>
+          <div style={{color:"#44BB66",fontWeight:700,fontSize:13,marginBottom:8}}>✓ Ready to Send</div>
+          <div style={{color:"#666",fontSize:11,marginBottom:12}}>Click below to send your configuration to our sales team</div>
+          <a href={`https://wa.me/${WHATSAPP_NUM}?text=${encodeURIComponent(`*NEW QUOTE REQUEST*\n\n*Client Info:*\nName: ${client.name}\nEmail: ${client.email}\nPhone: ${client.phone}${client.notes?`\nNotes: ${client.notes}`:''}\n\n*Trailer Configuration:*\nModel: ${product?.name}\nSize: ${product?.size}\nColor: ${selColor?.label}\nBase Price: ${fmt(product?.price||0)}\n\n*Equipment Selected:*\n${equipment.length>0?equipment.map(id=>EQUIPMENT.find(e=>e.id===id)?.label).map((label,i)=>`${i+1}. ${label}`).join('\n'):'None'}\n\nPlease send me a complete quote. Thank you!`)}`} target="_blank" rel="noopener noreferrer" className="bw" style={{display:"flex",padding:"13px",fontSize:14,textDecoration:"none",width:"100%",boxSizing:"border-box"}}><span style={{fontSize:18}}>💬</span> Send Quote Request via WhatsApp</a>
+        </div>
+      ):(
+        <div style={{background:"#1a1a1a",border:"1px solid #2a2a2a",borderRadius:12,padding:"14px 16px",marginBottom:12,textAlign:"center"}}>
+          <div style={{color:"#666",fontSize:12}}>⚠ Please fill in Name, Email, and Phone to send quote request</div>
+        </div>
+      )}
+
+      <FinancePanel total={product?.price||0}/>
+      <SharePanel config={{productId,colorId,equipment}}/>
+    </div>}
+
+    {/* NAV */}
+    <div style={{display:"flex",justifyContent:"space-between",marginTop:26,gap:12}}>
+      {step>0
+        ?<button className="bk" style={{padding:"13px 20px",fontSize:13}} onClick={()=>setStep(s=>s-1)}>← Back</button>
+        :<div/>}
+      {step<4&&(
+        <button className="bg" style={{padding:"13px 26px",fontSize:14,opacity:canNext?1:0.35,cursor:canNext?"pointer":"not-allowed"}}
+          onClick={()=>{if(canNext) setStep(s=>s+1);}}>
+          Next →
+        </button>
+      )}
+    </div>
+  </div>
+</div>
+</>
+```
+
+);
+}
